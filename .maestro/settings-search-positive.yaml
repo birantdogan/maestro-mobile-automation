@@ -10,17 +10,17 @@ appId: com.android.settings
 # Search for Battery settings
 - inputText: "Battery"
 
-# Submit search using keyboard
-- pressKey: Enter
-
-# Verify search result
-- assertVisible: "Battery"
+# Wait for the actual Battery search result
+- extendedWaitUntil:
+    visible:
+      id: "android:id/title"
+      text: "Battery"
+    timeout: 30000
 
 # Open Battery settings from search results
 - tapOn:
     id: "android:id/title"
     text: "Battery"
-    index: 1
 
 # Verify Battery settings screen
 - assertVisible: "Battery Saver"
