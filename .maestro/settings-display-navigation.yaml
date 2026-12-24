@@ -21,6 +21,6 @@ appId: com.android.settings
 - assertVisible: "Brightness level"
 - assertVisible: "Lock screen"
 - assertVisible: "Screen timeout"
-- assertVisible: "Display size & text"
+- assertVisible: "^Display size (and|&) text$"
 - assertVisible: "Navigation mode"
 - assertVisible: "Screen saver"

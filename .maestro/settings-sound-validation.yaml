@@ -26,5 +26,25 @@ appId: com.android.settings
 - assertVisible: "Ring volume"
 - assertVisible: "Notification volume"
 - assertVisible: "Alarm volume"
-- assertVisible: "Assistant volume"
+
+# Verify phone ringtone settings
+- scrollUntilVisible:
+    element:
+      text: "^(Phone ringtone|Ringtone)$"
+    direction: DOWN
+
+- assertVisible: "^(Phone ringtone|Ringtone)$"
+
+# Return to a common reference point
+- scrollUntilVisible:
+    element:
+      text: "Alarm volume"
+    direction: UP
+
+# Verify vibration and haptics settings
+- scrollUntilVisible:
+    element:
+      text: "Vibration & haptics"
+    direction: DOWN
+
 - assertVisible: "Vibration & haptics"

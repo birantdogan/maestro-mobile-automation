@@ -40,7 +40,10 @@ jobs:
           arch: x86_64
           profile: pixel_6
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-metrics -memory 4096 -cores 2
-          script: maestro test --format HTML-DETAILED --output report.html .maestro/
+          script: |
+            adb shell settings put secure stylus_handwriting_enabled 0
+            adb shell settings get secure stylus_handwriting_enabled | tr -d '\r' | grep -qx '0'
+            maestro test --format HTML-DETAILED --output report.html .maestro/
 
       - name: Upload Maestro HTML report
         if: always()

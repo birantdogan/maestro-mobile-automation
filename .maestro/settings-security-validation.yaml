@@ -18,4 +18,12 @@ appId: com.android.settings
 # Verify additional security options
 - assertVisible: "Device unlock"
 - assertVisible: "Account security"
-- assertVisible: "Lost device protection"
+
+# Verify device protection options across Android versions
+- scrollUntilVisible:
+    element:
+      text: "^(Device finders|Lost device protection)$"
+    direction: DOWN
+
+- assertVisible:
+    text: "^(Device finders|Lost device protection)$"
