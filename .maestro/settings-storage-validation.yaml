@@ -18,9 +18,23 @@ appId: com.android.settings
 
 - assertVisible: "Free up space"
 - assertVisible: "Apps"
-- assertVisible: "Documents"
 - assertVisible: "Images"
 - assertVisible: "Videos"
 - assertVisible: "Audio"
 - assertVisible: "Games"
+
+# Verify Documents storage category
+- scrollUntilVisible:
+    element:
+      text: "Documents"
+    direction: DOWN
+
+- assertVisible: "Documents"
+
+# Verify Other storage category
+- scrollUntilVisible:
+    element:
+      text: "Other"
+    direction: DOWN
+
 - assertVisible: "Other"
