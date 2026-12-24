@@ -30,10 +30,16 @@ appId: com.android.settings
 # Verify phone ringtone settings
 - scrollUntilVisible:
     element:
-      text: "Phone ringtone"
+      text: "^(Phone ringtone|Ringtone)$"
     direction: DOWN
 
-- assertVisible: "Phone ringtone"
+- assertVisible: "^(Phone ringtone|Ringtone)$"
+
+# Return to a common reference point
+- scrollUntilVisible:
+    element:
+      text: "Alarm volume"
+    direction: UP
 
 # Verify vibration and haptics settings
 - scrollUntilVisible:
