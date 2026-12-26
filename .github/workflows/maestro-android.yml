@@ -13,7 +13,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Enable KVM access
         run: |
@@ -47,7 +47,7 @@ jobs:
 
       - name: Upload Maestro HTML report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: maestro-html-report
           path: report.html
@@ -55,7 +55,7 @@ jobs:
 
       - name: Upload Maestro debug artifacts
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: maestro-debug-artifacts
           path: ~/.maestro/tests/
