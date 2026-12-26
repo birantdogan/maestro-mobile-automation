@@ -20,3 +20,4 @@ Thumbs.db
 
 # Generated test reports
 report.html
+/reports/local/

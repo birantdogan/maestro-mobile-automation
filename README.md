@@ -2,53 +2,56 @@
 
 [![Maestro Android CI](https://github.com/birantdogan/maestro-mobile-automation/actions/workflows/maestro-android.yml/badge.svg)](https://github.com/birantdogan/maestro-mobile-automation/actions/workflows/maestro-android.yml)
 
-A mobile end-to-end (E2E) test automation portfolio project built with **Maestro**, using YAML-based test flows to validate Android application functionality.
+This portfolio project uses **Maestro** to test the native Android Settings app (`com.android.settings`). Its **15 YAML flows** cover navigation, search, connectivity, and settings that should persist after the app restarts.
 
-The project focuses on mobile UI automation, navigation testing, functional validation, state verification, and Continuous Integration (CI).
+With the [local environment](#running-tests-locally) ready and the emulator running, execute the full suite from the repository root in WSL2.
 
-The automated test suite targets the native Android Settings application (`com.android.settings`) and includes **10 independent test flows**.
+```bash
+./scripts/run-maestro.sh
+```
+
+The runner prints the path to the [HTML report](#local-results) for each run.
 
 ## Tech Stack
 
 | Technology | Purpose |
 |---|---|
-| Maestro | Mobile UI test automation framework |
-| YAML | Test flow definitions |
-| Android Emulator | Test execution environment |
-| ADB | Android Debug Bridge |
-| Java 17 | Runtime environment |
-| WSL2 / Ubuntu | Local automation environment |
-| PowerShell | Windows environment startup automation |
-| GitHub Actions | Continuous Integration |
-| Git & GitHub | Version control |
+| Maestro and YAML | Define and execute mobile UI tests |
+| Android Emulator | Run the Settings app on a virtual device |
+| Android Debug Bridge (ADB) | Connect to the emulator and check its state |
+| Java 17 | Run the Maestro CLI |
+| Windows 11 and WSL2 Ubuntu | Host the emulator on Windows and run tests from Linux |
+| Bash and PowerShell | Run local tests and manage the Android environment |
+| GitHub Actions | Run the suite and publish test artifacts in CI |
+| Git and GitHub | Track changes on feature branches and review them in pull requests |
 
 ## Test Coverage
 
-The project includes 10 automated test flows covering different Android Settings functionalities.
+Each flow can run individually or as part of the suite. Select a flow to view its YAML file.
 
-| Test Flow | Description |
+| Test flow | What it verifies |
 |---|---|
-| `settings-smoke.yaml` | Application launch and basic smoke validation |
-| `settings-network-navigation.yaml` | Network settings navigation |
-| `settings-wifi-validation.yaml` | Wi-Fi settings validation |
-| `settings-dark-theme.yaml` | Dark theme functionality |
-| `settings-battery-validation.yaml` | Battery settings validation |
-| `settings-storage-validation.yaml` | Storage categories and UI validation |
-| `settings-display-navigation.yaml` | Display settings navigation |
-| `settings-sound-validation.yaml` | Sound settings validation |
-| `settings-airplane-mode-toggle.yaml` | Airplane mode toggle behavior |
-| `settings-security-validation.yaml` | Security settings validation |
+| [Smoke](.maestro/settings-smoke.yaml) | Settings opens and displays **Network & internet**. |
+| [Network navigation](.maestro/settings-network-navigation.yaml) | The Internet screen is reachable and lists `AndroidWifi`. |
+| [Wi-Fi status](.maestro/settings-wifi-validation.yaml) | The emulator shows `AndroidWifi` as connected. |
+| [Wi-Fi recovery](.maestro/settings-wifi-toggle-recovery.yaml) | Wi-Fi reconnects to `AndroidWifi` after being turned off and back on. |
+| [Airplane mode](.maestro/settings-airplane-mode-toggle.yaml) | The switch reflects both the enabled and disabled states. |
+| [Airplane mode persistence](.maestro/settings-airplane-mode-persistence.yaml) | Airplane mode stays enabled after Settings reopens. The flow then turns it off. |
+| [Display navigation](.maestro/settings-display-navigation.yaml) | Brightness, screen timeout, display size, and navigation options are visible. |
+| [Dark theme](.maestro/settings-dark-theme.yaml) | The theme switch changes state when toggled. |
+| [Dark theme persistence](.maestro/settings-dark-theme-persistence.yaml) | Dark theme stays enabled after Settings reopens. The flow then turns it off. |
+| [Battery](.maestro/settings-battery-validation.yaml) | The usage summary, Battery Saver, and battery percentage options are visible. |
+| [Storage](.maestro/settings-storage-validation.yaml) | Storage lists app, media, document, and other categories. |
+| [Sound and vibration](.maestro/settings-sound-validation.yaml) | Volume controls, the ringtone setting, and vibration options are visible. |
+| [Security and privacy](.maestro/settings-security-validation.yaml) | App security, device unlock, account security, and device protection options are visible. |
+| [Search with a match](.maestro/settings-search-positive.yaml) | Searching for `Battery` opens the correct result and shows **Battery Saver**. |
+| [Search without a match](.maestro/settings-search-negative.yaml) | An unknown query produces a no-results message that includes the query. |
 
 ### Testing Approach
 
-- **Smoke Testing:** Verify basic application accessibility.
-- **Navigation Testing:** Validate navigation between Android Settings screens.
-- **Functional Testing:** Verify expected application behavior.
-- **UI Validation:** Assert the visibility of expected interface elements.
-- **State Verification:** Validate UI states and toggle behavior.
-- **Independent Test Execution:** Execute individual scenarios or the complete suite.
-
-All test flows are organized as separate YAML files under the `.maestro/` directory.
+- **Search.** The positive flow matches both `android:id/title` and the text `Battery` so the search field cannot satisfy the result check. It retries the query once if needed.
+- **Persistence.** The tests close and reopen Settings before checking the switch again. The emulator stays running throughout the test.
+- **Layout differences.** The sound flow accepts either `Phone ringtone` or `Ringtone`. It returns to **Alarm volume** before looking for **Vibration & haptics**, so the two options can appear in either order.
 
 ## Project Structure
 
@@ -57,20 +60,14 @@ maestro-mobile-automation/
 ├── .github/
 │   └── workflows/
 │       └── maestro-android.yml
-├── .maestro/
-│   ├── settings-smoke.yaml
-│   ├── settings-network-navigation.yaml
-│   ├── settings-wifi-validation.yaml
-│   ├── settings-dark-theme.yaml
-│   ├── settings-battery-validation.yaml
-│   ├── settings-storage-validation.yaml
-│   ├── settings-display-navigation.yaml
-│   ├── settings-sound-validation.yaml
-│   ├── settings-airplane-mode-toggle.yaml
-│   └── settings-security-validation.yaml
+├── .maestro/                     # YAML flows listed in Test Coverage
 ├── reports/
-│   └── report.html
+│   ├── report.html               # Sample report
+│   └── local/                    # Generated locally and ignored by Git
 ├── scripts/
+│   ├── connect-adb.sh
+│   ├── run-maestro.sh
+│   ├── start-adb-background.sh
 │   └── start-android.ps1
 ├── .gitignore
 └── README.md
@@ -78,119 +75,113 @@ maestro-mobile-automation/
 
 ## Prerequisites
 
-The following tools are required for local test execution:
+The local setup uses Windows 11 with Ubuntu on WSL2.
 
-- Maestro CLI
-- Android Studio and Android SDK
-- Android Emulator or compatible Android device
-- Android Debug Bridge (ADB)
-- Java 17
-- WSL2 with Ubuntu (for the documented Windows setup)
+- **Windows** — Android Studio, Android SDK Platform-Tools, and a Pixel 6 emulator with English system labels. The local suite was tested on Android API 36.
+- **WSL2** — Bash, Java 17, Maestro CLI, and the Linux ADB client. The runner uses `$HOME/android-tools/platform-tools/adb` when available and otherwise looks for `adb` on `PATH`.
 
-The project was developed using Windows 11, WSL2 Ubuntu, and an Android emulator running on Windows.
+Use a dedicated emulator. Some flows clear Settings app data, change the system theme, or temporarily disconnect Wi-Fi. The Wi-Fi tests expect an active connection to `AndroidWifi`.
 
 ## Running Tests Locally
 
 ### 1. Start the Android Emulator
 
-Launch an Android emulator using Android Studio Device Manager.
-
-The local development environment uses Android API 37.0.
+Start the emulator from **Device Manager** in Android Studio. The Bash runner connects to an existing emulator and waits up to 60 seconds for Android to finish booting.
 
 ### 2. Verify ADB Connectivity
 
-Check the connected Android devices:
+From Windows PowerShell, check that the Windows ADB server can see the emulator.
 
-```bash
-adb devices -l
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" devices -l
 ```
 
-Expected output:
-
-```text
-List of devices attached
-emulator-5554    device
-```
+Look for an emulator such as `emulator-5554` with the state `device`.
 
 ### 3. Configure WSL2 Connectivity
 
-When Maestro runs inside WSL2 and the Android emulator runs on Windows, WSL must communicate with the Windows ADB server.
+From Ubuntu, check whether the Linux ADB client can reach the Windows ADB server.
 
-The documented setup uses WSL2 mirrored networking.
+```bash
+ADB_SERVER_SOCKET=tcp:127.0.0.1:5037 timeout 10s adb devices -l
+```
 
-Windows `.wslconfig`:
+If both terminals list the same emulator, continue to step 4. If the Windows server is unreachable from WSL, check your networking configuration. The documented setup uses mirrored networking in `%UserProfile%\.wslconfig` on Windows.
 
 ```ini
 [wsl2]
 networkingMode=mirrored
 ```
 
-Restart WSL after changing this configuration:
+If you change this file, save your work in all WSL sessions. Run the following command in PowerShell, reopen Ubuntu, and repeat the connectivity check.
 
 ```powershell
 wsl --shutdown
 ```
 
-Ensure that the Windows ADB server is running and the Android emulator is connected.
-
-Verify connectivity from the WSL Ubuntu terminal:
-
-```bash
-ADB_SERVER_SOCKET=tcp:127.0.0.1:5037 adb devices -l
-```
-
 ### 4. Run All Tests
 
-Execute the complete test suite:
+Run the following command from the repository root in Ubuntu.
 
 ```bash
-ADB_SERVER_SOCKET=tcp:127.0.0.1:5037 maestro --device emulator-5554 test .maestro/
+./scripts/run-maestro.sh
 ```
 
-### 5. Run an Individual Test
+With no arguments, the runner executes every flow in `.maestro/`. If the shell reports `Permission denied`, run `chmod +x scripts/run-maestro.sh` once.
 
-For example, execute the Storage validation flow:
+### 5. Run Selected Tests
+
+Run the smoke test to check the environment before a full run.
 
 ```bash
-ADB_SERVER_SOCKET=tcp:127.0.0.1:5037 maestro --device emulator-5554 test .maestro/settings-storage-validation.yaml
+./scripts/run-maestro.sh .maestro/settings-smoke.yaml
 ```
 
-Replace the YAML filename to execute a different test flow.
+Pass multiple paths to run a subset, such as both search flows.
 
-**Note:** The `ADB_SERVER_SOCKET` configuration is specific to the documented Windows + WSL2 environment. Other environments may use standard Maestro commands.
+```bash
+./scripts/run-maestro.sh .maestro/settings-search-positive.yaml .maestro/settings-search-negative.yaml
+```
+
+### Runner Configuration
+
+| Environment variable | Default | Purpose |
+|---|---|---|
+| `ANDROID_SERIAL` | `emulator-5554` | Select a running Android emulator by serial number. |
+| `ADB_SERVER_SOCKET` | `tcp:127.0.0.1:5037` | Connect to the Windows ADB server. |
+| `MAESTRO_DRIVER_STARTUP_TIMEOUT` | `60000` | Set the Maestro driver startup timeout in milliseconds. |
+| `MAESTRO_REPORT_FORMAT` | `HTML-DETAILED` | Choose `HTML-DETAILED` or `HTML`. |
+
+To target a second emulator, use the serial reported by `adb devices -l`.
+
+```bash
+ANDROID_SERIAL=emulator-5556 ./scripts/run-maestro.sh .maestro/settings-smoke.yaml
+```
+
+The runner creates a temporary directory under `$HOME` to keep driver APKs out of WSL's `/tmp`. It temporarily disables stylus handwriting to prevent the handwriting tutorial from interrupting text entry. On exit, it removes the temporary directory and attempts to restore the previous handwriting setting.
 
 ## Continuous Integration (CI/CD)
 
-The project uses **GitHub Actions** to automatically execute the Maestro test suite on an Android emulator.
-
-The workflow is defined in `.github/workflows/maestro-android.yml`.
+[GitHub Actions](https://github.com/birantdogan/maestro-mobile-automation/actions) runs the suite on pushes and pull requests targeting `main`. The [workflow](.github/workflows/maestro-android.yml) runs Maestro directly on an Ubuntu runner.
 
 ### CI Environment
 
 | Configuration | Value |
 |---|---|
-| CI Platform | GitHub Actions |
 | Runner | Ubuntu |
 | Java | 17 |
 | Android API | 37.0 |
-| System Image | Google APIs Play Store |
-| Architecture | x86_64 |
-| Emulator Profile | Pixel 6 |
-| Automation Framework | Maestro |
+| System image | Google APIs Play Store (`google_apis_playstore`) |
+| Architecture | `x86_64` |
+| Emulator profile | Pixel 6 |
 
 ### CI Workflow
 
-The workflow performs the following operations:
-
-1. Checks out the repository.
-2. Configures Java and the Android SDK.
-3. Installs Maestro CLI.
-4. Creates and starts an Android emulator.
-5. Executes all Maestro test flows.
-6. Generates a detailed HTML test report.
-7. Uploads available test reports and debugging artifacts.
-
-The workflow runs on pushes and pull requests targeting the `main` branch.
+1. Check out the repository and set up Java, the Android SDK, and Maestro.
+2. Start the emulator and disable animations.
+3. Disable stylus handwriting and verify the setting.
+4. Run the full suite and generate a detailed HTML report.
+5. Upload available reports and debug artifacts, including after a test failure.
 
 ### CI Test Execution
 
@@ -200,56 +191,49 @@ maestro test --format HTML-DETAILED --output report.html .maestro/
 
 ## Test Results & Reporting
 
-### Successful Test Execution
+### Local Results
 
-The complete suite of **10 automated test flows** successfully passed in GitHub Actions.
+On 26 December 2026, the local API 36 emulator completed **15 of 15 flows in 4m 46s**. The smoke flow also passed on its own in 9 seconds.
 
-**[View HTML Test Report](reports/report.html)**
+Each local test run writes to a separate directory. The runner prints the output path in the terminal.
 
-**[View GitHub Actions Test Runs](https://github.com/birantdogan/maestro-mobile-automation/actions)**
+```text
+reports/local/<timestamp>-<run-id>/
+├── console.log
+└── report.html
+```
 
-The HTML report provides detailed execution results for the automated test scenarios.
+Open `report.html` in a browser to review the results. If Maestro stops before it generates a report, check `console.log`. Git ignores `reports/local/`, and local runs leave the [sample HTML report](reports/report.html) unchanged.
 
-GitHub displays HTML files as repository content rather than running them as interactive web pages. To view the full report, download `report.html` and open it in a browser.
+### CI Results
+
+Open the relevant [GitHub Actions run](https://github.com/birantdogan/maestro-mobile-automation/actions) and download the available artifacts from its summary.
+
+| Artifact | Contents |
+|---|---|
+| `maestro-html-report` | The HTML report for that CI run. Extract the archive and open `report.html` in a browser. |
+| `maestro-debug-artifacts` | Logs and command details, plus screenshots and UI hierarchies when Maestro captures a failure. |
 
 ### Failure Analysis
 
-When test execution fails, available Maestro debugging artifacts can be uploaded through GitHub Actions.
+Start with the failed command in the flow's `logs/maestro.log`. Compare the screenshot with the matching JSON file in `screen-hierarchy/` to see which screen and labels were visible. Check `logs/device-logcat.txt` for Android errors at the same timestamp.
 
-These artifacts support investigation of:
-
-- Failed assertions
-- Unexpected UI behavior
-- Element visibility issues
-- Emulator and ADB connectivity problems
-- Differences between local and CI environments
+If a flow passes locally but fails in CI, compare the API level, the text on screen, and the state left by the preceding flow. For example, a search query can appear in the input field even when the results list is empty.
 
 ## Key Features
 
-- 10 independent Android UI automation flows
-- YAML-based test automation with Maestro
-- Native Android Settings application testing
-- Functional, navigation, and UI state validation
-- Android emulator execution
-- Windows and WSL2 development environment
-- Automated CI execution with GitHub Actions
-- Detailed HTML test reporting
-- Failure debugging and artifact collection
-- Git-based feature development and pull request workflow
+- Run the full suite or selected flows with one Bash command.
+- Check ADB connectivity and Android boot readiness before starting Maestro.
+- Exercise search, settings persistence, and Wi-Fi recovery on the native Settings app.
+- Keep local reports separate and preserve the test exit status when logging output.
 
 ## Future Improvements
 
-- Expand functional and negative test coverage
-- Introduce additional Android device configurations
-- Improve automated reporting and failure analysis
-- Explore iOS test execution
-- Evaluate cross-platform test coverage
-- Extend automation to additional mobile applications
+- Run the same suite on multiple Android API levels in CI.
+- Add negative cases for interrupted connections and unavailable settings.
+- Track first-attempt failures separately from successful retries.
+- Extend the test approach to another mobile app and evaluate iOS coverage.
 
 ## About
 
-This project demonstrates practical experience with **mobile test automation, Android UI testing, test scenario design, CI/CD integration, and automation environment configuration**.
-
-It focuses on building a maintainable test suite while addressing real-world challenges such as Android emulator configuration, ADB connectivity, and CI execution reliability.
-
-The repository serves as a practical mobile automation portfolio project and a foundation for future improvements.
+This project demonstrates **mobile test automation, test design, and CI integration** through practical Android Settings scenarios. It also covers the environment issues that can affect repeatability, including ADB connectivity, emulator readiness, and differences between Android versions.
