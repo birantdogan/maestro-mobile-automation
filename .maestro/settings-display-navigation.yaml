@@ -1,3 +1,4 @@
+# Covers: Brightness, screen timeout, display size, and navigation options are visible.
 appId: com.android.settings
 ---
 - launchApp

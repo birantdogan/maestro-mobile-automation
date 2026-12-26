@@ -1,3 +1,4 @@
+# Covers: The theme switch changes state when toggled.
 appId: com.android.settings
 ---
 - launchApp:

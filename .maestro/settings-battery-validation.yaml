@@ -1,3 +1,4 @@
+# Covers: The usage summary, Battery Saver, and battery percentage options are visible.
 appId: com.android.settings
 ---
 - launchApp

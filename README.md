@@ -2,7 +2,7 @@
 
 [![Maestro Android CI](https://github.com/birantdogan/maestro-mobile-automation/actions/workflows/maestro-android.yml/badge.svg)](https://github.com/birantdogan/maestro-mobile-automation/actions/workflows/maestro-android.yml)
 
-This portfolio project uses **Maestro** to test the native Android Settings app (`com.android.settings`). Its **15 YAML flows** cover navigation, search, connectivity, and settings that should persist after the app restarts.
+This portfolio project uses **Maestro** to test the native Android Settings app (`com.android.settings`). The [test suite](#test-coverage) covers navigation, search, connectivity, and settings that should persist after the app restarts.
 
 With the [local environment](#running-tests-locally) ready and the emulator running, execute the full suite from the repository root in WSL2.
 
@@ -29,23 +29,29 @@ The runner prints the path to the [HTML report](#local-results) for each run.
 
 Each flow can run individually or as part of the suite. Select a flow to view its YAML file.
 
-| Test flow | What it verifies |
+<!-- maestro-coverage:start -->
+
+**15 YAML flows**
+
+| Flow file | Scenario |
 |---|---|
-| [Smoke](.maestro/settings-smoke.yaml) | Settings opens and displays **Network & internet**. |
-| [Network navigation](.maestro/settings-network-navigation.yaml) | The Internet screen is reachable and lists `AndroidWifi`. |
-| [Wi-Fi status](.maestro/settings-wifi-validation.yaml) | The emulator shows `AndroidWifi` as connected. |
-| [Wi-Fi recovery](.maestro/settings-wifi-toggle-recovery.yaml) | Wi-Fi reconnects to `AndroidWifi` after being turned off and back on. |
-| [Airplane mode](.maestro/settings-airplane-mode-toggle.yaml) | The switch reflects both the enabled and disabled states. |
-| [Airplane mode persistence](.maestro/settings-airplane-mode-persistence.yaml) | Airplane mode stays enabled after Settings reopens. The flow then turns it off. |
-| [Display navigation](.maestro/settings-display-navigation.yaml) | Brightness, screen timeout, display size, and navigation options are visible. |
-| [Dark theme](.maestro/settings-dark-theme.yaml) | The theme switch changes state when toggled. |
-| [Dark theme persistence](.maestro/settings-dark-theme-persistence.yaml) | Dark theme stays enabled after Settings reopens. The flow then turns it off. |
-| [Battery](.maestro/settings-battery-validation.yaml) | The usage summary, Battery Saver, and battery percentage options are visible. |
-| [Storage](.maestro/settings-storage-validation.yaml) | Storage lists app, media, document, and other categories. |
-| [Sound and vibration](.maestro/settings-sound-validation.yaml) | Volume controls, the ringtone setting, and vibration options are visible. |
-| [Security and privacy](.maestro/settings-security-validation.yaml) | App security, device unlock, account security, and device protection options are visible. |
-| [Search with a match](.maestro/settings-search-positive.yaml) | Searching for `Battery` opens the correct result and shows **Battery Saver**. |
-| [Search without a match](.maestro/settings-search-negative.yaml) | An unknown query produces a no-results message that includes the query. |
+| [settings-airplane-mode-persistence.yaml](.maestro/settings-airplane-mode-persistence.yaml) | Airplane mode stays enabled after Settings reopens. The flow then turns it off. |
+| [settings-airplane-mode-toggle.yaml](.maestro/settings-airplane-mode-toggle.yaml) | The switch reflects both the enabled and disabled states. |
+| [settings-battery-validation.yaml](.maestro/settings-battery-validation.yaml) | The usage summary, Battery Saver, and battery percentage options are visible. |
+| [settings-dark-theme-persistence.yaml](.maestro/settings-dark-theme-persistence.yaml) | Dark theme stays enabled after Settings reopens. The flow then turns it off. |
+| [settings-dark-theme.yaml](.maestro/settings-dark-theme.yaml) | The theme switch changes state when toggled. |
+| [settings-display-navigation.yaml](.maestro/settings-display-navigation.yaml) | Brightness, screen timeout, display size, and navigation options are visible. |
+| [settings-network-navigation.yaml](.maestro/settings-network-navigation.yaml) | The Internet screen is reachable and lists `AndroidWifi`. |
+| [settings-search-negative.yaml](.maestro/settings-search-negative.yaml) | An unknown query produces a no-results message that includes the query. |
+| [settings-search-positive.yaml](.maestro/settings-search-positive.yaml) | Searching for `Battery` opens the correct result and shows **Battery Saver**. |
+| [settings-security-validation.yaml](.maestro/settings-security-validation.yaml) | App security, device unlock, account security, and device protection options are visible. |
+| [settings-smoke.yaml](.maestro/settings-smoke.yaml) | Settings opens and displays **Network & internet**. |
+| [settings-sound-validation.yaml](.maestro/settings-sound-validation.yaml) | Volume controls, the ringtone setting, and vibration options are visible. |
+| [settings-storage-validation.yaml](.maestro/settings-storage-validation.yaml) | Storage lists app, media, document, and other categories. |
+| [settings-wifi-toggle-recovery.yaml](.maestro/settings-wifi-toggle-recovery.yaml) | Wi-Fi reconnects to `AndroidWifi` after being turned off and back on. |
+| [settings-wifi-validation.yaml](.maestro/settings-wifi-validation.yaml) | The emulator shows `AndroidWifi` as connected. |
+
+<!-- maestro-coverage:end -->
 
 ### Testing Approach
 
@@ -57,9 +63,12 @@ Each flow can run individually or as part of the suite. Select a flow to view it
 
 ```text
 maestro-mobile-automation/
+├── .githooks/
+│   └── pre-commit                # Update coverage from staged flows
 ├── .github/
 │   └── workflows/
-│       └── maestro-android.yml
+│       ├── maestro-android.yml
+│       └── readme.yml
 ├── .maestro/                     # YAML flows listed in Test Coverage
 ├── reports/
 │   ├── report.html               # Sample report
@@ -68,7 +77,8 @@ maestro-mobile-automation/
 │   ├── connect-adb.sh
 │   ├── run-maestro.sh
 │   ├── start-adb-background.sh
-│   └── start-android.ps1
+│   ├── start-android.ps1
+│   └── update-readme.py
 ├── .gitignore
 └── README.md
 ```
@@ -159,6 +169,40 @@ ANDROID_SERIAL=emulator-5556 ./scripts/run-maestro.sh .maestro/settings-smoke.ya
 ```
 
 The runner creates a temporary directory under `$HOME` to keep driver APKs out of WSL's `/tmp`. It temporarily disables stylus handwriting to prevent the handwriting tutorial from interrupting text entry. On exit, it removes the temporary directory and attempts to restore the previous handwriting setting.
+
+## Updating Test Coverage
+
+Keep standalone tests directly under `.maestro/`. The [generator](scripts/update-readme.py) lists `.yaml` and `.yml` files in alphabetical order, excluding hidden files, `config.yaml`, `config.yml`, and subdirectories. Keep helper flows in a subdirectory.
+
+For a custom description, put a comment such as `# Covers: Bluetooth turns on and off.` above the flow header. Otherwise the generator uses the filename. Only the marked section under [Test Coverage](#test-coverage) is generated. Past test results stay unchanged.
+
+### Automatic updates in WSL
+
+The [pre-commit hook](.githooks/pre-commit) requires Python 3.8+ and Git. If this clone already uses hooks, integrate the command below into your existing pre-commit hook instead of replacing it.
+
+```bash
+python3 scripts/update-readme.py --staged
+```
+
+For a clone without other hooks, enable the repository hooks once from the project root.
+
+```bash
+git config --local core.hooksPath .githooks
+```
+
+Stage your flow changes and commit as usual. The hook includes the updated table and count in the same commit. If the README needs an update and has unstaged edits, the hook stops so you can review them.
+
+### Manual updates and CI
+
+To regenerate from files on disk and verify the result, run the following commands and review the diff before staging the README.
+
+```bash
+python3 scripts/update-readme.py
+python3 scripts/update-readme.py --check
+git diff -- README.md
+```
+
+The [README check](.github/workflows/readme.yml) runs on pushes and pull requests targeting `main`. It fails if the count, links, or descriptions are stale. It has read-only access to the repository.
 
 ## Continuous Integration (CI/CD)
 

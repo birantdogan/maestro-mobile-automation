@@ -1,3 +1,4 @@
+# Covers: The Internet screen is reachable and lists `AndroidWifi`.
 appId: com.android.settings
 ---
 - launchApp:

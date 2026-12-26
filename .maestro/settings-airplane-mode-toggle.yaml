@@ -1,3 +1,4 @@
+# Covers: The switch reflects both the enabled and disabled states.
 appId: com.android.settings
 ---
 - launchApp:

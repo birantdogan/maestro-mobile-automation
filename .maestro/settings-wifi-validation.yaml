@@ -1,3 +1,4 @@
+# Covers: The emulator shows `AndroidWifi` as connected.
 appId: com.android.settings
 ---
 - launchApp

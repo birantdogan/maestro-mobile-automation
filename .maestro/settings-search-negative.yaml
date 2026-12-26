@@ -1,3 +1,4 @@
+# Covers: An unknown query produces a no-results message that includes the query.
 appId: com.android.settings
 ---
 - launchApp:

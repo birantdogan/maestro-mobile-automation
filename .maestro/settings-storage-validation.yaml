@@ -1,3 +1,4 @@
+# Covers: Storage lists app, media, document, and other categories.
 appId: com.android.settings
 ---
 - launchApp:

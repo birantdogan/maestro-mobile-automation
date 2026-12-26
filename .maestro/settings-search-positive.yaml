@@ -1,3 +1,4 @@
+# Covers: Searching for `Battery` opens the correct result and shows **Battery Saver**.
 appId: com.android.settings
 ---
 - launchApp:

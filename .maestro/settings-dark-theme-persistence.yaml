@@ -1,3 +1,4 @@
+# Covers: Dark theme stays enabled after Settings reopens. The flow then turns it off.
 appId: com.android.settings
 ---
 - launchApp:
