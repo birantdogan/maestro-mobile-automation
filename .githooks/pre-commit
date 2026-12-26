@@ -1,0 +1,7 @@
+#!/bin/sh
+# Leave unrelated commits alone.
+if git diff --cached --quiet -- .maestro/ README.md scripts/update-readme.py
+then
+    exit 0
+fi
+exec python3 scripts/update-readme.py --staged

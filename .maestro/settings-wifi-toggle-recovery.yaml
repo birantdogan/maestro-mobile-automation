@@ -1,3 +1,4 @@
+# Covers: Wi-Fi reconnects to `AndroidWifi` after being turned off and back on.
 appId: com.android.settings
 ---
 - launchApp:

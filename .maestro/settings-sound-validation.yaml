@@ -1,3 +1,4 @@
+# Covers: Volume controls, the ringtone setting, and vibration options are visible.
 appId: com.android.settings
 ---
 - launchApp:
