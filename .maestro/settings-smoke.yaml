@@ -1,5 +1,7 @@
 # Covers: Settings opens and displays **Network & internet**.
 appId: com.android.settings
+tags:
+  - smoke
 ---
 - launchApp
 - assertVisible: "Network & internet"
