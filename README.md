@@ -129,19 +129,34 @@ If you change this file, save your work in all WSL sessions. Run the following c
 wsl --shutdown
 ```
 
-### 4. Run All Tests
+### 4. Run Smoke or Regression
 
-Run the following command from the repository root in Ubuntu.
+For a quick check of Settings startup and navigation, run the flows tagged `smoke`.
 
 ```bash
-./scripts/run-maestro.sh
+./scripts/run-maestro.sh smoke
 ```
 
-With no arguments, the runner executes every flow in `.maestro/`. If the shell reports `Permission denied`, run `chmod +x scripts/run-maestro.sh` once.
+For the full suite, run the following command or omit the argument. Both commands run the entire `.maestro/` directory, including smoke and untagged flows. Android CI also runs the full suite.
+
+```bash
+./scripts/run-maestro.sh regression
+```
+
+To include a new flow in smoke, add `smoke` to its `tags` list before the `---` separator. For example, a flow header can look like this.
+
+```yaml
+appId: com.android.settings
+tags:
+  - smoke
+---
+```
+
+Use a suite name on its own. If the shell reports `Permission denied`, run `chmod +x scripts/run-maestro.sh` once.
 
 ### 5. Run Selected Tests
 
-Run the smoke test to check the environment before a full run.
+To check only the Settings launch screen, pass the individual flow path.
 
 ```bash
 ./scripts/run-maestro.sh .maestro/settings-smoke.yaml
