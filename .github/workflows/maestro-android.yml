@@ -39,6 +39,7 @@ jobs:
           target: google_apis_playstore
           arch: x86_64
           profile: pixel_6
+          pre-emulator-launch-script: adb start-server
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-metrics -memory 4096 -cores 2
           script: |
             adb shell settings put secure stylus_handwriting_enabled 0
