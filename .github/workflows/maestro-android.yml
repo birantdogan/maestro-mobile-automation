@@ -45,10 +45,11 @@ jobs:
           arch: x86_64
           profile: pixel_6
           pre-emulator-launch-script: adb start-server
+          # Apply animation settings with retries once the runner hands over control.
+          disable-animations: false
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-metrics -memory 4096 -cores 2
           script: |
-            adb shell settings put secure stylus_handwriting_enabled 0
-            adb shell settings get secure stylus_handwriting_enabled | tr -d '\r' | grep -qx '0'
+            bash scripts/configure-ci-emulator.sh
             maestro test --format HTML-DETAILED --output report.html .maestro/
 
       - name: Prepare the HTML report for GitHub Pages
