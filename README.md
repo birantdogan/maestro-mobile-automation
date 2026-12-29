@@ -2,6 +2,8 @@
 
 [![Maestro Android CI](https://github.com/birantdogan/maestro-mobile-automation/actions/workflows/maestro-android.yml/badge.svg)](https://github.com/birantdogan/maestro-mobile-automation/actions/workflows/maestro-android.yml)
 
+**[View the latest published Maestro report](https://birantdogan.github.io/maestro-mobile-automation/)** · [All CI runs](https://github.com/birantdogan/maestro-mobile-automation/actions/workflows/maestro-android.yml)
+
 This portfolio project uses **Maestro** to test the native Android Settings app (`com.android.settings`). The [test suite](#test-coverage) covers navigation, search, connectivity, and settings that should persist after the app restarts.
 
 With the [local environment](#running-tests-locally) ready and the emulator running, execute the full suite from the repository root in WSL2.
@@ -241,6 +243,7 @@ The [README check](.github/workflows/readme.yml) runs on pushes and pull request
 3. Disable stylus handwriting and verify the setting.
 4. Run the full suite and generate a detailed HTML report.
 5. Upload available reports and debug artifacts, including after a test failure.
+6. After a successful test run on a push to `main`, publish the HTML report to GitHub Pages.
 
 ### CI Test Execution
 
@@ -265,6 +268,10 @@ reports/local/<timestamp>-<run-id>/
 Open `report.html` in a browser to review the results. If Maestro stops before it generates a report, check `console.log`. Git ignores `reports/local/`, and local runs leave the [sample HTML report](reports/report.html) unchanged.
 
 ### CI Results
+
+The [public report](https://birantdogan.github.io/maestro-mobile-automation/) shows the most recent successful deployment from `main`. Pull requests and failed test runs leave the published report unchanged. Only `report.html` is copied to the site as `index.html`. Debug logs and screenshots stay in the Actions artifacts.
+
+For initial setup, select **Settings → Pages → Build and deployment → Source → GitHub Actions** in the repository. The report link becomes active after the first successful deployment.
 
 Open the relevant [GitHub Actions run](https://github.com/birantdogan/maestro-mobile-automation/actions) and download the available artifacts from its summary.
 
