@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run Maestro against an already started Android emulator from WSL.
-# Usage: ./scripts/run-maestro.sh [flow.yaml ... | directory]
+# Usage: ./scripts/run-maestro.sh [smoke | regression | flow.yaml ... | directory]
 if [[ ${BASH_SOURCE[0]} != "$0" ]]; then
   echo "Run this script directly instead of sourcing it." >&2
   return 2
@@ -9,8 +9,10 @@ set -euo pipefail
 
 if [[ ${1:-} == --help || ${1:-} == -h ]]; then
   cat <<'HELP'
-Usage: ./scripts/run-maestro.sh [flow.yaml ... | directory]
-  ./scripts/run-maestro.sh
+Usage: ./scripts/run-maestro.sh [smoke | regression | flow.yaml ... | directory]
+  ./scripts/run-maestro.sh smoke       Run flows tagged smoke.
+  ./scripts/run-maestro.sh regression  Run the full suite, including smoke.
+  ./scripts/run-maestro.sh             Same as regression.
   ./scripts/run-maestro.sh .maestro/settings-smoke.yaml
   ANDROID_SERIAL=emulator-5556 ./scripts/run-maestro.sh .maestro/
 
@@ -27,7 +29,17 @@ die() {
 
 # Anchor relative paths to the repository, including when run from scripts/.
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
-if (( $# == 0 )); then set -- .maestro/; fi
+# Regression and the default both include every flow, even untagged ones.
+tag_args=()
+if (( $# == 0 )); then
+  set -- .maestro/
+elif [[ $1 == smoke || $1 == regression ]]; then
+  (( $# == 1 )) || die "Use a suite name on its own or pass flow paths."
+  if [[ $1 == smoke ]]; then
+    tag_args=(--include-tags=smoke)
+  fi
+  set -- .maestro/
+fi
 for target in "$@"; do
   [[ $target != -* && ( -d $target || -f $target ) ]] || die "Invalid flow path: $target"
 done
@@ -107,7 +119,7 @@ printf 'Device ready. Output folder: %s/%s\n' "$PWD" "$output"
 
 # tee keeps the output readable in WSL. pipefail propagates Maestro failures.
 result=0
-maestro --device "$device" test --format "$format" --output "$report" "$@" 2>&1 |
+maestro --device "$device" test --format "$format" --output "$report" "${tag_args[@]}" "$@" 2>&1 |
   tee "$output/console.log" || result=$?
 
 if [[ -s $report ]]; then
