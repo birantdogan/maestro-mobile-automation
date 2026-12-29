@@ -42,7 +42,7 @@ Each flow can run individually or as part of the suite. Select a flow to view it
 | [settings-dark-theme.yaml](.maestro/settings-dark-theme.yaml) | The theme switch changes state when toggled. |
 | [settings-display-navigation.yaml](.maestro/settings-display-navigation.yaml) | Brightness, screen timeout, display size, and navigation options are visible. |
 | [settings-network-navigation.yaml](.maestro/settings-network-navigation.yaml) | The Internet screen is reachable and lists `AndroidWifi`. |
-| [settings-search-negative.yaml](.maestro/settings-search-negative.yaml) | An unknown query produces a no-results message that includes the query. |
+| [settings-search-negative.yaml](.maestro/settings-search-negative.yaml) | An unknown query is entered correctly and returns no results. |
 | [settings-search-positive.yaml](.maestro/settings-search-positive.yaml) | Searching for `Battery` opens the correct result and shows **Battery Saver**. |
 | [settings-security-validation.yaml](.maestro/settings-security-validation.yaml) | App security, device unlock, account security, and device protection options are visible. |
 | [settings-smoke.yaml](.maestro/settings-smoke.yaml) | Settings opens and displays **Network & internet**. |

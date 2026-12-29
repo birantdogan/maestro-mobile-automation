@@ -1,4 +1,4 @@
-# Covers: An unknown query produces a no-results message that includes the query.
+# Covers: An unknown query is entered correctly and returns no results.
 appId: com.android.settings
 ---
 - launchApp:
@@ -14,5 +14,10 @@ appId: com.android.settings
 # Submit search
 - pressKey: Enter
 
-# Verify no results message
-- assertVisible: "No results for xyznonexistent12345"
+# Verify the exact search query
+- assertVisible:
+    id: "com.google.android.settings.intelligence:id/open_search_view_edit_text"
+    text: "^xyznonexistent12345$"
+
+# Verify supported no-results messages
+- assertVisible: "^No results( for xyznonexistent12345)?$"
